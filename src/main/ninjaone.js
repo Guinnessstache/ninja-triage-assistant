@@ -12,12 +12,12 @@
  *   GET  /v2/ticketing/ticket/{ticketId}/log-entry    -> ticket activity/comments
  *   GET  /v2/ticketing/statuses                       -> status definitions
  *
- * Instance hosts (region): us, us2, eu, oc, ca, fed  -> https://<region>.ninjarmm.com
+ * Instance hosts: us -> https://app.ninjarmm.com; us2, eu, oc, ca, fed -> https://<region>.ninjarmm.com
  * A fully custom base URL is also supported.
  */
 
 const INSTANCES = {
-  us: 'https://us.ninjarmm.com',
+  us: 'https://app.ninjarmm.com',
   us2: 'https://us2.ninjarmm.com',
   eu: 'https://eu.ninjarmm.com',
   oc: 'https://oc.ninjarmm.com',
