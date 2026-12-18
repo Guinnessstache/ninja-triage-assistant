@@ -1,0 +1,46 @@
+{
+  "name": "ninja-triage-assistant",
+  "productName": "Ninja Triage Assistant",
+  "version": "1.0.0",
+  "description": "Connect to a NinjaOne instance, read tickets, get built-in rectification guidance, and triage in real time with a local LLM chat.",
+  "main": "src/main/main.js",
+  "author": "Your MSP",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "dist:dir": "electron-builder --win --dir",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.msp.ninjatriageassistant",
+    "productName": "Ninja Triage Assistant",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ninja Triage Assistant"
+    }
+  }
+}

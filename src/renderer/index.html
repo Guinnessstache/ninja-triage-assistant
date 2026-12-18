@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>Ninja Triage Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ============ Header ============ -->
+    <header id="topbar">
+      <div class="brand">
+        <span class="brand-mark">&#9876;</span>
+        <span class="brand-name">Ninja Triage Assistant</span>
+      </div>
+      <div class="status-pills">
+        <span id="pill-ninja" class="pill pill-neutral" title="NinjaOne connection status">NinjaOne: not connected</span>
+        <span id="pill-llm" class="pill pill-neutral" title="Local LLM status">LLM: not configured</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-settings" class="btn btn-ghost" title="Settings">&#9881; Settings</button>
+      </div>
+    </header>
+
+    <!-- ============ Toolbar ============ -->
+    <div id="toolbar">
+      <label class="toolbar-label" for="sel-board">Board</label>
+      <select id="sel-board" class="input"><option value="">- select a board (queue) -</option></select>
+      <input id="txt-search" class="input input-search" type="text" placeholder="Search tickets (board search criteria)..." />
+      <button id="btn-refresh" class="btn btn-primary" title="Load tickets from the selected board">&#8635; Refresh</button>
+      <label class="toolbar-label" for="sel-pagesize">Page</label>
+      <select id="sel-pagesize" class="input input-narrow">
+        <option value="25">25</option>
+        <option value="50" selected>50</option>
+        <option value="100">100</option>
+        <option value="200">200</option>
+      </select>
+      <span id="queue-status" class="queue-status"></span>
+    </div>
+
+    <!-- ============ Main 3-pane layout ============ -->
+    <main id="main">
+      <!-- Pane 1: ticket queue -->
+      <section id="pane-queue" class="pane">
+        <div class="pane-header">Ticket Queue <span id="ticket-count" class="count-badge"></span></div>
+        <div id="ticket-list" class="ticket-list" role="listbox" aria-label="Tickets">
+          <div class="empty-state">
+            <p>Connect to NinjaOne and select a board to load tickets.</p>
+            <p class="hint">Tip: create an API client in NinjaOne (Control Panel &rarr; Integrations or API) and enter the credentials in <b>Settings</b>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pane 2: ticket detail + guidance tabs -->
+      <section id="pane-detail" class="pane">
+        <div class="tabs" role="tablist">
+          <button id="tab-btn-detail" class="tab active" role="tab">Ticket</button>
+          <button id="tab-btn-guidance" class="tab" role="tab">Rectification Guidance</button>
+        </div>
+        <div id="tab-detail" class="tab-panel active">
+          <div class="empty-state"><p>Select a ticket from the queue.</p></div>
+        </div>
+        <div id="tab-guidance" class="tab-panel">
+          <div class="empty-state"><p>Select a ticket to generate rectification guidance.</p></div>
+        </div>
+      </section>
+
+      <!-- Pane 3: AI chat -->
+      <section id="pane-chat" class="pane">
+        <div class="pane-header">
+          AI Triage Assistant
+          <span id="chat-context-chip" class="count-badge" title="Ticket currently loaded into the AI context">no ticket</span>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+          <div class="chat-welcome">
+            <p><b>Real-time triage with your local LLM.</b></p>
+            <p>Select a ticket and I'll pull it (plus the built-in guidance matches) into context, then help you diagnose and fix it.</p>
+            <p class="hint">Works with Ollama, LM Studio, llama.cpp and any OpenAI-compatible server on your network. Configure the endpoint in <b>Settings</b>.</p>
+          </div>
+        </div>
+        <div class="chat-quick-actions">
+          <button class="btn btn-quick" data-action="analyze">&#128269; Analyze ticket</button>
+          <button class="btn btn-quick" data-action="steps">&#128203; Suggested next steps</button>
+          <button class="btn btn-quick" data-action="reply">&#9993; Draft customer reply</button>
+          <button class="btn btn-quick" data-action="clear">&#128465; Clear chat</button>
+        </div>
+        <div class="chat-input-row">
+          <textarea id="chat-input" class="input chat-input" rows="2" placeholder="Ask about the selected ticket... (Enter to send, Shift+Enter for newline)"></textarea>
+          <button id="btn-send" class="btn btn-primary btn-send" title="Send">&#9654;</button>
+          <button id="btn-stop" class="btn btn-danger btn-send" title="Stop generating" style="display:none">&#9632;</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ Settings modal ============ -->
+    <div id="settings-overlay" class="overlay" style="display:none">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button id="btn-settings-close" class="btn btn-ghost" title="Close">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <fieldset>
+            <legend>NinjaOne connection</legend>
+            <div class="form-grid">
+              <label>Instance / region
+                <select id="set-instance" class="input">
+                  <option value="us">US (us.ninjarmm.com)</option>
+                  <option value="us2">US2 (us2.ninjarmm.com)</option>
+                  <option value="eu">EU (eu.ninjarmm.com)</option>
+                  <option value="oc">OC (oc.ninjarmm.com)</option>
+                  <option value="ca">CA (ca.ninjarmm.com)</option>
+                  <option value="fed">Fed (fed.ninjarmm.com)</option>
+                  <option value="custom">Custom...</option>
+                </select>
+              </label>
+              <label id="set-baseurl-row" style="display:none">Base URL
+                <input id="set-baseurl" class="input" type="text" placeholder="https://yourinstance.ninjarmm.com" />
+              </label>
+              <label>Client ID
+                <input id="set-clientid" class="input" type="text" placeholder="OAuth2 client ID" autocomplete="off" />
+              </label>
+              <label>Client Secret
+                <input id="set-clientsecret" class="input" type="password" placeholder="OAuth2 client secret" autocomplete="off" />
+              </label>
+              <label>Scopes
+                <input id="set-scopes" class="input" type="text" placeholder="monitoring" value="monitoring" />
+              </label>
+              <div class="form-actions">
+                <button id="btn-test-ninja" class="btn">Test connection</button>
+                <span id="ninja-test-result" class="test-result"></span>
+              </div>
+            </div>
+            <p class="field-help">Create an OAuth2 API client in NinjaOne (Help &rarr; API documentation / Integrations) and grant it ticketing access. The client-credentials flow is used; tokens are cached in memory only.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Local LLM</legend>
+            <div class="form-grid">
+              <label>Provider
+                <select id="set-llm-provider" class="input">
+                  <option value="ollama">Ollama (native API)</option>
+                  <option value="openai">OpenAI-compatible (LM Studio, llama.cpp, vLLM...)</option>
+                </select>
+              </label>
+              <label>Server URL
+                <input id="set-llm-url" class="input" type="text" placeholder="http://192.168.1.50:11434" />
+              </label>
+              <label>Model
+                <span class="inline-row">
+                  <select id="set-llm-model" class="input"><option value="">(refresh to load models)</option></select>
+                  <button id="btn-refresh-models" class="btn" title="Fetch model list from the server">&#8635;</button>
+                </span>
+              </label>
+              <label>Temperature
+                <input id="set-llm-temp" class="input input-narrow" type="number" min="0" max="2" step="0.1" value="0.4" />
+              </label>
+              <div class="form-actions">
+                <button id="btn-test-llm" class="btn">Test connection</button>
+                <span id="llm-test-result" class="test-result"></span>
+              </div>
+            </div>
+            <p class="field-help">Ollama example: <code>ollama serve</code> with <code>OLLAMA_HOST=0.0.0.0</code> so other machines can reach it, then URL <code>http://&lt;host&gt;:11434</code>. LM Studio: enable the local server (default <code>http://&lt;host&gt;:1234/v1</code>) and choose "OpenAI-compatible".</p>
+          </fieldset>
+        </div>
+        <div class="modal-footer">
+          <span class="field-help">Credentials are stored unencrypted in this machine's app-data folder.</span>
+          <button id="btn-save-settings" class="btn btn-primary">Save settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" style="display:none"></div>
+  </div>
+
+  <script src="knowledge.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
