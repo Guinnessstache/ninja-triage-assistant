@@ -47,7 +47,7 @@ $files['package.json'] = @'
   "version": "1.0.0",
   "description": "Connect to a NinjaOne instance, read tickets, get built-in rectification guidance, and triage in real time with a local LLM chat.",
   "main": "src/main/main.js",
-  "author": "Your MSP",
+  "author": "Jason Thistle",
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -61,7 +61,7 @@ $files['package.json'] = @'
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "com.msp.ninjatriageassistant",
+    "appId": "com.guinnessstache.ninjatriageassistant",
     "productName": "Ninja Triage Assistant",
     "directories": {
       "output": "dist",
