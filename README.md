@@ -56,10 +56,11 @@ npm start
 
 ### NinjaOne
 
-1. In NinjaOne create an API/OAuth2 client (Help -> API documentation, or
-   Control Panel -> Integrations/API) with access to ticketing.
-2. Your region host: us / us2 / eu / oc / ca / fed ->
-   `https://<region>.ninjarmm.com` (or enter a custom base URL).
+1. In NinjaOne go to Administration -> Apps -> API -> Client App IDs -> Add.
+   Choose API Services (machine-to-machine), scope Monitoring, grant type
+   Client Credentials. Copy the client secret; it is shown only once.
+2. Pick the region matching the host you log in to: US = `app.ninjarmm.com`,
+   otherwise `https://<region>.ninjarmm.com` (or enter a custom base URL).
 3. Enter Client ID, Client Secret, scopes (default: `monitoring`), then
    click **Test connection**.
 4. Pick a board (queue) in the toolbar and hit **Refresh**.
